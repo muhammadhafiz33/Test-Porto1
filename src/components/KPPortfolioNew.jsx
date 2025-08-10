@@ -22,7 +22,7 @@ const InfoUserModal = ({ isOpen, onClose, user }) => {
         <div className="w-full text-center space-y-1 mt-2 mb-2">
           <div className="text-lg font-bold text-indigo-800">{user?.nama}</div>
           <div className="text-xs text-indigo-400">{user?.nim} • {user?.jurusan}</div>
-          <div className="text-xs text-indigo-400">{user?.instansi}</div>
+          <di v className="text-xs text-indigo-400">{user?.instansi}</di>
           <div className="text-xs text-indigo-400">@{user?.username}</div>
         </div>
       </div>
