@@ -8,7 +8,7 @@ const Header = ({ currentUser, handleLogout, onUserClick }) => {
         <div className="flex justify-between items-center">
           <div>
             <h1 className="text-3xl font-bold">Dashboard Kerja Praktek</h1>
-            <p className="text-blue-100 mt-2">Jurnal Kegiatan & Dokumentasi KP</p>
+            <p className="text-blue-100 mt-2">Jurnal Kegiatan & Dokumentasi Kerja Praktek</p>
           </div>
           <div className="flex items-center space-x-4">
             <div className="flex items-center space-x-2 cursor-pointer" onClick={onUserClick}>

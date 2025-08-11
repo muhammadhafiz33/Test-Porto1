@@ -60,9 +60,9 @@ const DashboardTab = ({ entries, setActiveTab, handleEdit, getDaysFromToday, get
             </div>
           </div>
           <div className="ml-3 flex-1">
-                         <h3 className="text-sm font-semibold text-indigo-900">Selamat datang di Dashboard Kegiatan KP!</h3>
+                         <h3 className="text-sm font-semibold text-indigo-900">Selamat datang di Dashboard Kegiatan Kerja Praktek!</h3>
              <p className="text-sm text-indigo-700 mt-1">
-               Jangan lupa untuk mencatat kegiatan harian Anda. Target minimal 2 kegiatan per hari untuk hasil maksimal.
+               Jangan lupa untuk mencatat kegiatan harian Anda. dan jangan lupa Untuk Absensi
              </p>
              <div className="mt-2 flex items-center space-x-4 text-xs text-indigo-600">
               <span>📅 Deadline laporan: 30 hari lagi</span>
@@ -105,7 +105,7 @@ const DashboardTab = ({ entries, setActiveTab, handleEdit, getDaysFromToday, get
             </div>
             <div className="ml-4">
               <p className="text-sm font-medium text-gray-600">File Upload</p>
-              <p className="text-2xl font-semibold text-gray-900">28</p>
+              <p className="text-2xl font-semibold text-gray-900">2</p>
             </div>
           </div>
         </div>
@@ -117,7 +117,7 @@ const DashboardTab = ({ entries, setActiveTab, handleEdit, getDaysFromToday, get
             </div>
             <div className="ml-4">
               <p className="text-sm font-medium text-gray-600">Dokumentasi</p>
-              <p className="text-2xl font-semibold text-gray-900">15</p>
+              <p className="text-2xl font-semibold text-gray-900">2</p>
             </div>
           </div>
         </div>
@@ -304,7 +304,7 @@ const DashboardTab = ({ entries, setActiveTab, handleEdit, getDaysFromToday, get
             <span className="text-xl">📝</span>
           </div>
           <div className="flex-1">
-            <h3 className="font-semibold text-amber-900 mb-3">Rencana Besok</h3>
+            <h3 className="font-semibold text-amber-900 mb-3">NotePad</h3>
             <div className="space-y-2">
               {tomorrowPlans.map((plan) => (
                 <div key={plan.id} className="flex items-start space-x-2">

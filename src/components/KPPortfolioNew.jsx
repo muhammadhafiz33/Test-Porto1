@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import AuthPage from './auth/AuthPage';
 import Header from './layout/Header';
 import Navigation from './layout/Navigation';
@@ -7,6 +7,8 @@ import EntriesTab from './entries/EntriesTab';
 import AttendanceTab from './attendance/AttendanceTab';
 
 import EntryModal from './modal/EntryModal';
+import AkunSayaModal from './modal/AkunSayaModal';
+import Swal from 'sweetalert2'; // <-- Import SweetAlert2
 
 const InfoUserModal = ({ isOpen, onClose, user }) => {
   if (!isOpen) return null;
@@ -20,9 +22,10 @@ const InfoUserModal = ({ isOpen, onClose, user }) => {
           </div>
         </div>
         <div className="w-full text-center space-y-1 mt-2 mb-2">
-          <div className="text-lg font-bold text-indigo-800">{user?.nama}</div>
+          {/* Menggunakan nama field yang sesuai dengan backend */}
+          <div className="text-lg font-bold text-indigo-800">{user?.nama_lengkap}</div>
           <div className="text-xs text-indigo-400">{user?.nim} • {user?.jurusan}</div>
-          <di v className="text-xs text-indigo-400">{user?.instansi}</di>
+          <div className="text-xs text-indigo-400">{user?.instansi_kp}</div>
           <div className="text-xs text-indigo-400">@{user?.username}</div>
         </div>
       </div>
@@ -37,6 +40,8 @@ const KPPortfolioWebsite = () => {
   const [showRegister, setShowRegister] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [isLoginLoading, setIsLoginLoading] = useState(false);
+  const [isRegisterLoading, setIsRegisterLoading] = useState(false);
   
   // Login/Register form states
   const [loginForm, setLoginForm] = useState({
@@ -54,19 +59,7 @@ const KPPortfolioWebsite = () => {
     confirmPassword: ''
   });
 
-  // Sample users (in real app, this would be in a database)
-  const [users, setUsers] = useState([
-    {
-      id: 1,
-      nama: 'John Doe',
-      nim: '123456789',
-      jurusan: 'Teknik Informatika',
-      instansi: 'PT Technology Indonesia',
-      username: 'johndoe',
-      password: 'password123'
-    }
-  ]);
-  
+  // Sample entries
   const [entries, setEntries] = useState([
     {
       id: 1,
@@ -139,64 +132,132 @@ const KPPortfolioWebsite = () => {
     }));
   };
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
-    const user = users.find(u => 
-      u.username === loginForm.username && u.password === loginForm.password
-    );
-    
-    if (user) {
-      setCurrentUser(user);
-      setIsLoggedIn(true);
-      setLoginForm({ username: '', password: '' });
-    } else {
-      alert('Username atau password salah!');
+    setIsLoginLoading(true);
+
+    try {
+      const response = await fetch('http://localhost:3000/api/auth/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          username: loginForm.username,
+          password: loginForm.password,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        Swal.fire({ // <-- Menggunakan Swal untuk notifikasi sukses
+          icon: 'success',
+          title: 'Login Berhasil!',
+          text: 'Anda berhasil masuk ke dashboard.',
+          showConfirmButton: false,
+          timer: 1500
+        });
+        localStorage.setItem('token', data.token);
+
+        const loggedInUser = {
+          nama_lengkap: loginForm.username,
+          nim: 'NIM-Dummy',
+          jurusan: 'Jurusan-Dummy',
+          instansi_kp: 'Instansi-Dummy',
+          username: loginForm.username
+        };
+        
+        setCurrentUser(loggedInUser);
+        setIsLoggedIn(true);
+        setLoginForm({ username: '', password: '' });
+      } else {
+        Swal.fire({ // <-- Menggunakan Swal untuk notifikasi gagal
+          icon: 'error',
+          title: 'Gagal Login',
+          text: data.msg || 'Kredensial tidak valid',
+        });
+      }
+    } catch (error) {
+      console.error('Error saat login:', error);
+      Swal.fire({ // <-- Menggunakan Swal untuk error koneksi
+        icon: 'error',
+        title: 'Error Koneksi',
+        text: 'Koneksi ke server gagal. Pastikan backend berjalan dan CORS sudah diatur.',
+      });
+    } finally {
+      setIsLoginLoading(false);
     }
   };
 
-  const handleRegister = (e) => {
+  const handleRegister = async (e) => {
     e.preventDefault();
+    setIsRegisterLoading(true);
     
-    // Validation
+    // Validasi password di sisi frontend
     if (registerForm.password !== registerForm.confirmPassword) {
-      alert('Password tidak sama!');
+      Swal.fire({ // <-- Menggunakan Swal untuk validasi password
+        icon: 'warning',
+        title: 'Validasi Gagal',
+        text: 'Password tidak sama!',
+      });
+      setIsRegisterLoading(false);
       return;
     }
     
-    if (users.find(u => u.username === registerForm.username)) {
-      alert('Username sudah digunakan!');
-      return;
+    try {
+      // Sesuaikan nama field dari frontend ke backend
+      const response = await fetch('http://localhost:3000/api/auth/register', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          nama_lengkap: registerForm.nama,
+          nim: registerForm.nim,
+          jurusan: registerForm.jurusan,
+          instansi_kp: registerForm.instansi,
+          username: registerForm.username,
+          password: registerForm.password,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        Swal.fire({ // <-- Menggunakan Swal untuk notifikasi sukses
+          icon: 'success',
+          title: 'Registrasi Berhasil!',
+          text: 'Silakan login dengan akun yang baru Anda buat.',
+          showConfirmButton: false,
+          timer: 2000
+        });
+        setShowRegister(false); 
+        setRegisterForm({ nama: '', nim: '', jurusan: '', instansi: '', username: '', password: '', confirmPassword: '' });
+      } else {
+        Swal.fire({ // <-- Menggunakan Swal untuk notifikasi gagal
+          icon: 'error',
+          title: 'Gagal Mendaftar',
+          text: data.msg || 'Terjadi kesalahan saat registrasi',
+        });
+      }
+    } catch (error) {
+      console.error('Error saat registrasi:', error);
+      Swal.fire({ // <-- Menggunakan Swal untuk error koneksi
+        icon: 'error',
+        title: 'Error Koneksi',
+        text: 'Koneksi ke server gagal. Pastikan backend berjalan dan CORS sudah diatur.',
+      });
+    } finally {
+      setIsRegisterLoading(false);
     }
-    
-    const newUser = {
-      id: Date.now(),
-      nama: registerForm.nama,
-      nim: registerForm.nim,
-      jurusan: registerForm.jurusan,
-      instansi: registerForm.instansi,
-      username: registerForm.username,
-      password: registerForm.password
-    };
-    
-    setUsers(prev => [...prev, newUser]);
-    setCurrentUser(newUser);
-    setIsLoggedIn(true);
-    setRegisterForm({
-      nama: '',
-      nim: '',
-      jurusan: '',
-      instansi: '',
-      username: '',
-      password: '',
-      confirmPassword: ''
-    });
-    setShowRegister(false);
   };
 
   const handleLogout = () => {
     setIsLoggedIn(false);
     setCurrentUser(null);
     setActiveTab('dashboard');
+    localStorage.removeItem('token'); // Hapus token saat logout
   };
 
   // Existing handlers for entries
@@ -316,6 +377,8 @@ const KPPortfolioWebsite = () => {
         setShowPassword={setShowPassword}
         showConfirmPassword={showConfirmPassword}
         setShowConfirmPassword={setShowConfirmPassword}
+        isLoginLoading={isLoginLoading}
+        isRegisterLoading={isRegisterLoading}
       />
     );
   }
@@ -353,8 +416,6 @@ const KPPortfolioWebsite = () => {
         {activeTab === 'attendance' && (
           <AttendanceTab />
         )}
-
-
       </div>
 
       {/* Modal Form */}
@@ -375,4 +436,4 @@ const KPPortfolioWebsite = () => {
   );
 };
 
-export default KPPortfolioWebsite; 
+export default KPPortfolioWebsite;
